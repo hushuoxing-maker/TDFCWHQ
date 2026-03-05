@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>团队风采文化墙设计智能体 · 提示词生成器（温馨 · 专业 · 有序）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #4a5b65;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .agent-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f9f5f0;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 40px 70px -20px #2e3f48, 0 0 0 1px rgba(180, 165, 150, 0.5) inset;
+            overflow: hidden;
+        }
+
+        /* 头部 — 团队风采文化墙设计智能体 */
+        .agent-header {
+            background: #3f6b7e;  /* 温和蓝绿 */
+            padding: 32px 50px 24px 50px;
+            border-bottom: 6px solid #e0c4a8;  /* 暖米色点缀 */
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .agent-title h1 {
+            font-size: 38px;
+            font-weight: 500;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .agent-tag {
+            background: #e0c4a8;
+            color: #2b5568;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px 30px;
+            border-radius: 60px;
+            letter-spacing: 2px;
+        }
+
+        .agent-sub {
+            font-size: 20px;
+            color: #e0edf2;
+            font-weight: 300;
+            margin-top: 12px;
+            border-left: 4px solid #e0c4a8;
+            padding-left: 24px;
+        }
+
+        /* 双栏主体 */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧输入区 — 空间信息 */
+        .input-panel {
+            flex: 1.2;
+            min-width: 450px;
+            background: #ffffff;
+            padding: 48px 42px;
+            border-right: 1px solid #ddd6cd;
+        }
+
+        .input-panel h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #2b5568;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #e0c4a8;
+            padding-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2b5568;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            background: #fafafa;
+            border: 2px solid #ddd6cd;
+            border-radius: 20px;
+            transition: 0.2s;
+            color: #333333;
+            font-weight: 400;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #c9a47c;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(201, 164, 124, 0.2);
+        }
+
+        .input-group textarea {
+            min-height: 240px;
+            line-height: 1.7;
+        }
+
+        .helper-note {
+            background: #f3efe9;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin: 40px 0 28px;
+            font-size: 17px;
+            color: #2b5568;
+            border-left: 10px solid #c9a47c;
+        }
+
+        .helper-note p {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-btn {
+            background: #3f6b7e;
+            border: none;
+            width: 100%;
+            padding: 26px 18px;
+            font-size: 32px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 6px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #e0c4a8;
+            margin-top: 30px;
+        }
+
+        .generate-btn:hover {
+            background: #2f5568;
+            transform: translateY(-3px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 右侧输出区 — 10组团队风采文化墙话题词 */
+        .output-panel {
+            flex: 2;
+            background: #f3efe9;
+            padding: 48px 42px;
+            max-height: 950px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .output-header h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #2b5568;
+        }
+
+        .count-badge {
+            background: #e0c4a8;
+            color: #2b5568;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 8px 30px;
+            border-radius: 40px;
+        }
+
+        .prompt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .prompt-card {
+            background: #ffffffec;
+            backdrop-filter: blur(2px);
+            border: 1px solid #ddd6cd;
+            border-radius: 28px;
+            padding: 26px 30px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+            transition: 0.2s;
+            font-size: 18px;
+            line-height: 1.7;
+            color: #333333;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+
+        .prompt-card:hover {
+            background: #ffffff;
+            border-color: #c9a47c;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .prompt-index {
+            display: inline-block;
+            background: #3f6b7e;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 18px;
+            padding: 5px 18px;
+            border-radius: 40px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-text {
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: #e0c4a8;
+            color: #2b5568;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #c9a47c;
+            margin-top: 5px;
+        }
+
+        .copy-btn:hover {
+            background: #c9a47c;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            font-size: 18px;
+            color: #89a7b5;
+            text-align: right;
+            border-top: 2px dashed #e0c4a8;
+            padding-top: 22px;
+        }
+
+        /* 占位提示 */
+        .placeholder-prompt {
+            color: #aac1cc;
+            font-style: italic;
+            background: #ece4db;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            font-size: 22px;
+            border: 2px dashed #c9a47c;
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-card">
+        <!-- 头部：团队风采文化墙设计智能体 -->
+        <div class="agent-header">
+            <div class="agent-title">
+                <h1>团队风采文化墙设计智能体</h1>
+                <span class="agent-tag">成员风貌 · 活动瞬间 · 荣誉展示</span>
+            </div>
+            <div class="agent-sub">专注于企业办公室/会议室/培训中心 · 亚克力/木质/软木/画框 · 温馨专业</div>
+        </div>
+
+        <!-- 左右工作区 -->
+        <div class="workspace">
+            <!-- 左侧输入：空间信息 -->
+            <div class="input-panel">
+                <h2>👥 输入空间信息</h2>
+                
+                <div class="input-group">
+                    <label>空间类型</label>
+                    <input type="text" id="spaceType" placeholder="例：企业办公室 / 会议室 / 活动区" value="企业办公区走廊">
+                </div>
+
+                <div class="input-group">
+                    <label>文化墙主题</label>
+                    <input type="text" id="theme" placeholder="例：凝心聚力 · 团队风采" value="凝心聚力 · 共创未来">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 团队照片与活动内容 (团队合影、活动照片、员工荣誉、工作瞬间、团队口号、部门风采等)</label>
+                    <textarea id="content" rows="12">团队合影：全员大合照 · 各部门全家福 · 项目组合影
+活动照片：春季团建拓展 · 年度晚会 · 公益志愿行 · 篮球赛 · 读书分享会
+员工荣誉：季度之星 · 优秀员工 · 十年贡献奖 · 创新先锋 · 服务标兵
+工作瞬间：项目攻坚现场 · 客户交流 · 培训时刻 · 晨会 · 头脑风暴
+团队口号：一群人 · 一条心 · 一件事 · 一起拼
+部门风采：研发天团 · 销售铁军 · 运营精英 · 职能支撑 · 产品创新组
+明星员工：张华（年度投资贡献奖）· 李敏（十年忠诚奖）· 王磊（创新先锋）</textarea>
+                </div>
+
+                <div class="helper-note">
+                    <p>✔ 输出10组独立团队风采文化墙AI话题词，每组以“文化墙正面完全展示。”结尾</p>
+                    <p>✔ 正面垂直视角 · 方正平面墙体 · 真实办公空间 · 照片组合/荣誉墙/活动剪影 · 温馨专业</p>
+                    <p>✔ 强调整齐有序 · 团队氛围 · 每组带复制按钮</p>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">生 成 10 组 话 题 词</button>
+            </div>
+
+            <!-- 右侧输出区：10组团队风采文化墙提示词 -->
+            <div class="output-panel" id="outputPanel">
+                <div class="output-header">
+                    <h2>即梦AI · 团队风采文化墙话题词</h2>
+                    <span class="count-badge" id="countDisplay">0 / 10</span>
+                </div>
+                <div class="prompt-list" id="promptList">
+                    <!-- 初始占位 -->
+                    <div class="placeholder-prompt">
+                        输入空间信息并点击生成，将出现10组专业团队风采文化墙提示词<br>
+                        <span style="font-size: 16px; opacity: 0.7;">(正面完全展示 · 照片阵列 · 荣誉墙 · 温馨专业)</span>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整一句或多句连续描述 · 点击复制按钮即可粘贴到即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取DOM元素
+            const spaceTypeInput = document.getElementById('spaceType');
+            const themeInput = document.getElementById('theme');
+            const contentInput = document.getElementById('content');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptListDiv = document.getElementById('promptList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            // 清空并显示加载状态
+            function setLoading() {
+                promptListDiv.innerHTML = `<div class="placeholder-prompt">⏳ 正在生成10组团队风采文化墙话题词，请稍候...</div>`;
+                countDisplay.innerText = '0 / 10';
+            }
+
+            // 复制功能
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            // 显示复制成功状态
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            alert('复制失败，请手动复制');
+                        });
+                    });
+                });
+            }
+
+            // 核心生成函数：根据输入产生10组团队风采文化墙提示词
+            function generatePrompts(spaceType, theme, content) {
+                // 将内文按行拆分，提取关键段落
+                const lines = content.split('\n').filter(line => line.trim() !== '');
+                
+                // 提取各个板块
+                const groupPhoto = lines.find(l => l.includes('团队合影') || l.includes('全家福')) || '团队合影：全员大合照 · 各部门全家福';
+                const activity = lines.find(l => l.includes('活动照片')) || '活动照片：春季团建拓展 · 年度晚会 · 公益志愿行';
+                const honor = lines.find(l => l.includes('员工荣誉')) || '员工荣誉：季度之星 · 优秀员工 · 十年贡献奖';
+                const moments = lines.find(l => l.includes('工作瞬间')) || '工作瞬间：项目攻坚现场 · 客户交流 · 培训时刻';
+                const slogan = lines.find(l => l.includes('团队口号')) || '团队口号：一群人 · 一条心 · 一件事';
+                const dept = lines.find(l => l.includes('部门风采')) || '部门风采：研发天团 · 销售铁军 · 运营精英';
+                const star = lines.find(l => l.includes('明星员工')) || '明星员工：张华（年度贡献奖）· 李敏（十年忠诚奖）';
+
+                // 10种不同的材质组合 (团队风采温馨商务)
+                const materialSet = [
+                    '浅色木饰面搭配亚克力照片框，嵌入式灯带洗墙，软木板点缀，照片下方配姓名牌',
+                    '白色烤漆板，黑色金属画框，防眩光射灯重点照明，荣誉证书采用亚克力夹层',
+                    '浅灰色艺术涂料，实木照片框组合，轨道射灯，照片之间留白舒适',
+                    '米色软硬包背景，不锈钢照片挂架，天花筒灯均匀照明，团队口号金属立体字',
+                    '原木色木格栅，透明亚克力照片夹，嵌入式射灯，部门分区明确',
+                    '深灰色艺术涂料，铜色金属照片框，可调角度射灯，明星员工区域重点突出',
+                    '浅橡木饰面，磁吸照片展示板，线型灯带勾边，照片可灵活更换',
+                    '暖白色烤漆板，毛毡背景板搭配照片钉，防眩光射灯，活动剪影活泼排列',
+                    '浅蓝色艺术涂料，白色立体相框组合，嵌入式灯带，团队合影居中突出',
+                    '水泥灰艺术涂料，木质照片框，轨道射灯洗墙，荣誉榜金属腐蚀工艺'
+                ];
+
+                const layoutSet = [
+                    '采用网格状整齐排列，上方设置团队主题标题，下方照片矩阵排列，团队合影居中突出',
+                    '采用错落有致但视觉对齐的自由布局，大尺寸团队合影居中，四周环绕活动照片',
+                    '采用时间轴式布局，从左至右展示团队发展历程照片，节点配文字说明',
+                    '采用部门分区布局，每个区域展示对应部门风采照片，上方部门标识',
+                    '采用中心放射式布局，核心团队合影居中，四周环绕活动照片与员工荣誉',
+                    '采用横向三列布局，左侧团队合影、中部活动照片、右侧荣誉墙与明星员工',
+                    '采用照片墙与文字板块结合，照片阵列下方配团队口号，右侧部门风采',
+                    '采用上下分区，上半部分团队合影与明星员工，下半部分活动剪影与荣誉榜',
+                    '采用九宫格布局，每格展示不同团队主题照片，中心格为团队口号',
+                    '采用不对称平衡布局，大尺寸荣誉照片与小尺寸活动照片穿插，底部部门风采'
+                ];
+
+                const spaceSet = [
+                    '企业办公室走廊主墙面',
+                    '大会议室入口对面',
+                    '员工活动区视觉中心',
+                    '培训教室侧墙',
+                    '茶水间休息区墙面',
+                    '企业文化长廊核心区',
+                    '部门办公区入口',
+                    '前台后方背景墙',
+                    '多功能厅外侧墙面',
+                    '员工餐厅入口处'
+                ];
+
+                const prompts = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const space = spaceSet[i % spaceSet.length];
+                    const material = materialSet[i % materialSet.length];
+                    const layout = layoutSet[i % layoutSet.length];
+
+                    let prompt = '';
+                    
+                    // 三种句式变化
+                    if (i % 3 === 0) {
+                        prompt = `在${spaceType}的${space}中，一面方正垂直的团队风采文化墙采用${material}，以正面视角完整呈现。墙面${layout}，展示内容包括：${groupPhoto}作为视觉中心，${activity}环绕分布，${honor}独立成区，${moments}穿插其间。墙面左上角设置主题标题“${theme}”以金属立体字突出，右侧区域设置部门风采板块展示${dept}，底部配以团队口号“${slogan}”以亚克力字呈现。明星员工区域展示：${star}以照片加介绍形式呈现。所有照片尺寸统一或经过精心编排，照片下方配有清晰中文说明文字，文字层级分明，留白舒适，嵌入式灯带与射灯营造均匀温馨照明，材质精致可落地，整体风格温馨专业、团队氛围浓厚。文化墙正面完全展示。`;
+                    } else if (i % 3 === 1) {
+                        prompt = `位于${spaceType}${space}的一面完整垂直文化墙，选用${material}，采用正视角无透视构图。墙面作为团队风采展示专区，${layout}，陈列以下内容：${groupPhoto}作为视觉中心，${activity}分布四周，${honor}以荣誉墙形式呈现，${moments}工作瞬间照片穿插。墙面顶部设置主题标识“${theme}”以金属立体字呈现，右侧区域展示${dept}，底部设置团队口号“${slogan}”以亚克力字呈现。明星员工${star}以特别区域突出展示。照片统一采用相同尺寸画框或精心编排，配有清晰中文说明，排列有序，射灯与灯带结合照明，材质温馨可落地，整体体现团队协作精神与专业氛围。文化墙正面完全展示。`;
+                    } else {
+                        prompt = `在${spaceType}的${space}中，一面方正平整的团队风采文化墙以${material}构成，正面垂直视角构图。墙面${layout}，排列展示团队影像内容：${groupPhoto}居中突出，${activity}与${moments}分区展示，${honor}独立荣誉区域。墙面左上角设置主题文字“${theme}”以金属立体字突出，右侧板块展示${dept}，底部设置团队口号“${slogan}”以亚克力字呈现。明星员工${star}以特别设计展示。所有照片尺寸统一或错落有致，配有清晰中文说明，文字大小层级分明，留白舒适，嵌入式灯带与射灯营造温馨均匀光线，整体设计团队氛围浓厚、温馨专业、高级可落地。文化墙正面完全展示。`;
+                    }
+
+                    // 确保结尾
+                    if (!prompt.endsWith('文化墙正面完全展示。')) {
+                        prompt = prompt.trim() + '文化墙正面完全展示。';
+                    }
+                    
+                    prompts.push(prompt);
+                }
+                return prompts;
+            }
+
+            // 渲染提示词列表（带复制按钮）
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptListDiv.innerHTML = `<div class="placeholder-prompt">无法生成，请检查输入内容</div>`;
+                    countDisplay.innerText = '0 / 10';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    // 转义双引号
+                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
+                    html += `
+                        <div class="prompt-card">
+                            <div class="prompt-index">第 ${idx+1} 组 · 正面团队墙</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制提示词</button>
+                        </div>
+                    `;
+                });
+                promptListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 10`;
+                
+                // 设置复制按钮事件
+                setupCopyButtons();
+            }
+
+            // 生成并显示
+            function handleGenerate() {
+                const spaceType = spaceTypeInput.value.trim() || '企业办公区走廊';
+                const theme = themeInput.value.trim() || '凝心聚力 · 共创未来';
+                let content = contentInput.value.trim();
+                if (content === '') {
+                    content = `团队合影：全员大合照 · 各部门全家福 · 项目组合影
+活动照片：春季团建拓展 · 年度晚会 · 公益志愿行 · 篮球赛 · 读书分享会
+员工荣誉：季度之星 · 优秀员工 · 十年贡献奖 · 创新先锋 · 服务标兵
+工作瞬间：项目攻坚现场 · 客户交流 · 培训时刻 · 晨会 · 头脑风暴
+团队口号：一群人 · 一条心 · 一件事 · 一起拼
+部门风采：研发天团 · 销售铁军 · 运营精英 · 职能支撑 · 产品创新组
+明星员工：张华（年度投资贡献奖）· 李敏（十年忠诚奖）· 王磊（创新先锋）`;
+                }
+
+                setLoading();
+
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(spaceType, theme, content);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        promptListDiv.innerHTML = `<div class="placeholder-prompt">生成出错，请稍后重试</div>`;
+                        countDisplay.innerText = '0 / 10';
+                        console.error(e);
+                    }
+                }, 120);
+            }
+
+            // 绑定点击事件
+            generateBtn.addEventListener('click', handleGenerate);
+
+            // 页面加载后自动生成一组示例
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    handleGenerate();
+                }, 100);
+            });
+        })();
+    </script>
+</body>
+</html>
